@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mother Trudy — Gig Fee Calculator Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e0a14; --ink-2:#171022; --ink-3:#251a37;
+    --amber:#9b5de5; --amber-soft:#b89adf;
+    --paper:#f1ecf7; --paper-line:#d7cae6; --paper-ink:#1e1828; --paper-faint:#776c88;
+    --cream:#ece6f4; --muted:#948aa6; --good:#7fb069; --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--cream);background:var(--ink);
+    background-image:radial-gradient(120% 80% at 50% -10%, rgba(155,93,229,.16), rgba(155,93,229,0) 55%);
+    background-attachment:fixed;min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(20px,5vw,48px) clamp(16px,4vw,32px) 80px;}
+
+  .masthead{margin-bottom:36px;animation:rise .6s ease both;}
+  .eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--amber);display:inline-block;}
+  h1{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(44px,9vw,92px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.005em;}
+  h1 .stroke{color:transparent;-webkit-text-stroke:2px var(--amber-soft);}
+  .tagline{margin:16px 0 0;color:var(--muted);max-width:48ch;font-size:15px;}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:28px;}
+  @media(min-width:860px){.grid{grid-template-columns:1fr 380px;align-items:start;}.sheet-col{position:sticky;top:28px;}}
+
+  .panel{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:var(--radius);padding:22px;}
+  .panel + .panel{margin-top:20px;}
+  fieldset{border:0;margin:0;padding:0;}
+  legend{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber-soft);font-weight:600;padding:0 0 16px;width:100%;}
+
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  label{display:block;font-size:13px;font-weight:500;color:var(--cream);margin-bottom:6px;}
+  .hint{color:var(--muted);font-weight:400;}
+
+  input[type=text],input[type=date],input[type=number]{width:100%;background:var(--ink);border:1px solid var(--ink-3);color:var(--cream);border-radius:8px;padding:11px 12px;font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s;}
+  input::placeholder{color:#6a6280;}
+  input:focus-visible{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(155,93,229,.22);}
+  input[type=number]{font-family:'Space Mono',monospace;}
+  input.unit{padding-right:52px;}
+  .input-wrap{position:relative;}
+  .input-wrap .suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-family:'Space Mono',monospace;pointer-events:none;}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .switch-row .lbl{font-size:14px;font-weight:600;}
+  .switch{position:relative;display:inline-block;width:46px;height:26px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:var(--ink-3);border-radius:99px;cursor:pointer;transition:background .18s;}
+  .slider::before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#9a8fb0;border-radius:50%;transition:transform .18s,background .18s;}
+  .switch input:checked + .slider{background:var(--amber);}
+  .switch input:checked + .slider::before{transform:translateX(20px);background:#1b0e2e;}
+  .switch input:focus-visible + .slider{box-shadow:0 0 0 3px rgba(155,93,229,.3);}
+
+  .kmrate{margin-top:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--amber-soft);}
+  .reveal{margin-top:16px;padding-top:16px;border-top:1px dashed var(--ink-3);}
+  .reveal[hidden]{display:none;}
+  .check-inline{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13px;color:var(--cream);user-select:none;}
+  .check-inline input{width:17px;height:17px;accent-color:var(--amber);}
+
+  .extra-item{display:grid;grid-template-columns:1fr 110px 36px;gap:10px;margin-bottom:10px;align-items:center;}
+  .extra-item .del{background:none;border:1px solid var(--ink-3);color:var(--muted);border-radius:8px;height:42px;cursor:pointer;font-size:18px;line-height:1;transition:.15s;}
+  .extra-item .del:hover{border-color:#a4503a;color:#e07a5f;}
+  .add-btn{width:100%;margin-top:4px;background:none;border:1px dashed var(--ink-3);color:var(--amber-soft);padding:11px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;font-size:13px;transition:.15s;}
+  .add-btn:hover{border-color:var(--amber);color:var(--amber);}
+
+  .sheet{background:var(--paper);color:var(--paper-ink);border-radius:4px;box-shadow:0 24px 50px -22px rgba(0,0,0,.7);position:relative;font-family:'Space Mono',monospace;font-size:13px;}
+  .sheet::before{content:"";position:absolute;top:-9px;left:0;right:0;height:10px;background:radial-gradient(circle at 7px 10px, transparent 7px, var(--paper) 7px);background-size:14px 10px;background-repeat:repeat-x;}
+  .sheet-inner{padding:26px 24px 28px;}
+  .band-tag{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--amber);margin-bottom:4px;}
+  .sheet h2{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:26px;margin:0;line-height:1;}
+  .sheet .meta{color:var(--paper-faint);font-size:11.5px;margin-top:6px;display:flex;justify-content:space-between;gap:10px;}
+  .rule{border:0;border-top:1.5px solid var(--paper-ink);margin:16px 0;}
+  .rule.dash{border-top:1px dashed var(--paper-line);}
+  .grp-h{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper-faint);margin:18px 0 8px;}
+  .grp-h:first-of-type{margin-top:0;}
+  .li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;}
+  .li .desc{color:#433d52;}
+  .li .amt{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .li.sub{font-weight:700;}
+  .li.zero{opacity:.4;}
+
+  .total-box{margin-top:18px;border:2px solid var(--paper-ink);border-radius:4px;padding:14px 16px;}
+  .total-box .tl{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper-faint);}
+  .total-box .tv{font-family:'Anton',sans-serif;font-size:40px;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .total-box .raw{font-size:11px;color:var(--paper-faint);margin-top:6px;}
+
+  .takehome{margin-top:14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:#e5dbf2;border-radius:4px;padding:11px 14px;}
+  .takehome .tl{font-size:11px;color:#5a5270;}
+  .takehome .tv{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;}
+  .takehome .split{display:block;font-size:10.5px;color:var(--paper-faint);font-weight:400;margin-top:2px;text-align:right;}
+
+  .actions{display:flex;gap:10px;margin-top:16px;}
+  .actions button{flex:1;border:0;border-radius:8px;padding:12px;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:.15s;}
+  .btn-print{background:var(--amber);color:#1b0e2e;}
+  .btn-print:hover{background:#ffba47;}
+  .btn-copy{background:transparent;color:var(--cream);border:1px solid var(--ink-3)!important;}
+  .btn-copy:hover{border-color:var(--amber)!important;color:var(--amber);}
+  .copied{color:var(--good)!important;border-color:var(--good)!important;}
+
+  .footnote{color:var(--muted);font-size:12px;margin-top:24px;line-height:1.6;}
+  .footnote b{color:var(--amber-soft);font-weight:600;}
+
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+  @media print{
+    body{background:#fff;color:#000;}
+    .wrap{max-width:none;padding:0;}
+    .masthead,.controls-col,.actions,.footnote{display:none!important;}
+    .grid{display:block;}
+    .sheet-col{position:static;}
+    .sheet{box-shadow:none;}
+    .sheet::before{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">Gig Fee Calculator <span style="color:var(--muted)">·</span> Pro</div>
+    <h1>Mother<br><span class="stroke">Trudy</span></h1>
+    <p class="tagline">Cover the van, the rooms and the food so the band breaks even — then add the margin on top. That margin is the band's profit.</p>
+  </header>
+
+  <div class="grid">
+    <div class="controls-col">
+      <div class="panel">
+        <fieldset>
+          <legend>The gig</legend>
+          <div class="row">
+            <div class="field">
+              <label for="gigName">Gig / venue</label>
+              <input type="text" id="gigName" placeholder="e.g. Bl&aring;, Oslo">
+            </div>
+            <div class="field">
+              <label for="gigDate">Date</label>
+              <input type="date" id="gigDate">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="members">Band members</label>
+              <input type="number" id="members" value="4" min="1" step="1">
+            </div>
+            <div class="field">
+              <label for="days">Days on the road</label>
+              <input type="number" id="days" value="1" min="1" step="1">
+            </div>
+          </div>
+          <div class="field">
+            <label for="distance">Distance <span class="hint">one-way km</span></label>
+            <div class="input-wrap">
+              <input type="number" id="distance" class="unit" value="200" min="0" step="1">
+              <span class="suffix">km</span>
+            </div>
+          </div>
+          <label class="check-inline"><input type="checkbox" id="roundTrip" checked> Count the drive home too (round trip)</label>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Costs</legend>
+
+          <!-- van -->
+          <div class="field">
+            <div class="switch-row">
+              <span class="lbl">Rent a van</span>
+              <label class="switch"><input type="checkbox" id="vanOn" checked><span class="slider"></span></label>
+            </div>
+            <div class="reveal" id="vanReveal">
+              <div class="field" style="margin:0;">
+                <label for="vanCost">Van rental <span class="hint">total for the trip</span></label>
+                <div class="input-wrap">
+                  <input type="number" id="vanCost" class="unit" value="2000" min="0" step="100">
+                  <span class="suffix">kr</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Diesel <span class="hint">the van's running cost</span></label>
+            <div class="row">
+              <div class="input-wrap">
+                <input type="number" id="consumption" class="unit" value="9" min="0" step="0.5" aria-label="Consumption, litres per 100 km">
+                <span class="suffix">L/100</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" id="dieselPrice" class="unit" value="18.6" min="0" step="0.1" aria-label="Diesel price per litre">
+                <span class="suffix">kr/L</span>
+              </div>
+            </div>
+            <div class="kmrate" id="kmRate">= 1,67 kr/km</div>
+          </div>
+
+          <div class="field">
+            <label for="food">Food <span class="hint">per member, per day</span></label>
+            <div class="input-wrap">
+              <input type="number" id="food" class="unit" value="200" min="0" step="50">
+              <span class="suffix">kr</span>
+            </div>
+          </div>
+
+          <!-- hotel -->
+          <div class="field">
+            <div class="switch-row">
+              <span class="lbl">Stay over (hotel)</span>
+              <label class="switch"><input type="checkbox" id="hotelOn"><span class="slider"></span></label>
+            </div>
+            <div class="reveal" id="hotelReveal" hidden>
+              <div class="row-3">
+                <div class="field" style="margin:0;">
+                  <label for="hotelNights">Nights</label>
+                  <input type="number" id="hotelNights" value="1" min="1" step="1">
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="hotelRooms">Rooms</label>
+                  <input type="number" id="hotelRooms" value="2" min="1" step="1">
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="hotelPrice">Per room</label>
+                  <div class="input-wrap">
+                    <input type="number" id="hotelPrice" class="unit" value="1100" min="0" step="50">
+                    <span class="suffix">kr</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- extras -->
+          <div class="field">
+            <label>Extra line items</label>
+            <div id="extraList"></div>
+            <button class="add-btn" id="addExtra" type="button">+ Add an extra cost</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Margin</legend>
+          <div class="field">
+            <label for="margin">Band margin <span class="hint">profit added on top of break-even</span></label>
+            <div class="input-wrap">
+              <input type="number" id="margin" class="unit" value="15" min="0" step="1">
+              <span class="suffix">%</span>
+            </div>
+          </div>
+          <label class="check-inline"><input type="checkbox" id="roundUp" checked> Round the quote up to the nearest 100 kr</label>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="sheet-col">
+      <div class="sheet">
+        <div class="sheet-inner">
+          <div class="band-tag">Mother Trudy</div>
+          <h2 id="sheetTitle">Settlement</h2>
+          <div class="meta"><span id="sheetVenue">&mdash;</span><span id="sheetDate"></span></div>
+          <hr class="rule">
+
+          <div class="grp-h">Costs</div>
+          <div id="costLines"></div>
+          <hr class="rule dash">
+          <div class="li sub"><span class="desc">Break-even</span><span class="amt" id="breakEven">0 kr</span></div>
+
+          <div class="grp-h">On top</div>
+          <div class="li"><span class="desc" id="marginLine">Margin 15%</span><span class="amt" id="marginAmt">0 kr</span></div>
+
+          <div class="total-box">
+            <div class="tl">Quote the venue</div>
+            <div class="tv" id="quote">0 kr</div>
+            <div class="raw" id="quoteRaw"></div>
+          </div>
+
+          <div class="takehome">
+            <span class="tl">Band profit</span>
+            <span>
+              <span class="tv" id="profit">0 kr</span>
+              <span class="split" id="profitSplit"></span>
+            </span>
+          </div>
+
+          <div class="actions">
+            <button class="btn-print" id="printBtn" type="button">Print / PDF</button>
+            <button class="btn-copy" id="copyBtn" type="button">Copy summary</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="footnote">
+        <b>Break-even</b> is every cost covered &mdash; the floor you can&rsquo;t go below. The <b>quote</b> adds the margin on top, and that margin is the band&rsquo;s <b>profit</b> to do what it likes with.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const nf = new Intl.NumberFormat('nb-NO');
+  const kr = n => nf.format(Math.round(n)) + ' kr';
+  const num = el => { const v = parseFloat(el.value); return isNaN(v) ? 0 : v; };
+
+  function bindReveal(toggle, panel){
+    const sync = () => panel.hidden = !toggle.checked;
+    toggle.addEventListener('change', () => { sync(); calc(); });
+    sync();
+  }
+  bindReveal($('vanOn'), $('vanReveal'));
+  bindReveal($('hotelOn'), $('hotelReveal'));
+
+  const extraList = $('extraList');
+  function addExtra(name='', amount=''){
+    const row = document.createElement('div');
+    row.className = 'extra-item';
+    row.innerHTML =
+      '<input type="text" class="x-name" placeholder="e.g. ferry / tolls" value="'+name.replace(/"/g,'&quot;')+'">' +
+      '<div class="input-wrap"><input type="number" class="x-amt unit" placeholder="0" step="50" value="'+amount+'"><span class="suffix">kr</span></div>' +
+      '<button class="del" type="button" aria-label="Remove">&times;</button>';
+    row.querySelector('.del').addEventListener('click', () => { row.remove(); calc(); });
+    row.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+    extraList.appendChild(row);
+  }
+  $('addExtra').addEventListener('click', () => { addExtra(); calc(); });
+
+  function costLine(desc, amt, opts){
+    opts = opts || {};
+    const zero = amt === 0 && !opts.always;
+    return '<div class="li'+(zero?' zero':'')+'"><span class="desc">'+desc+'</span><span class="amt">'+kr(amt)+'</span></div>';
+  }
+
+  function calc(){
+    const members = Math.max(1, Math.round(num($('members'))));
+    const days = Math.max(1, Math.round(num($('days'))));
+    const oneWay = num($('distance'));
+    const totalKm = oneWay * ($('roundTrip').checked ? 2 : 1);
+    const dieselPerKm = (num($('consumption')) / 100) * num($('dieselPrice'));
+    const fuel = totalKm * dieselPerKm;
+    $('kmRate').textContent = '= ' + nf.format(Math.round(dieselPerKm * 100) / 100) + ' kr/km';
+
+    const van = $('vanOn').checked ? num($('vanCost')) : 0;
+    const food = num($('food')) * members * days;
+    const hotel = $('hotelOn').checked ? num($('hotelNights')) * num($('hotelRooms')) * num($('hotelPrice')) : 0;
+
+    let extras = 0;
+    const extraRows = [];
+    extraList.querySelectorAll('.extra-item').forEach(r => {
+      const a = num(r.querySelector('.x-amt'));
+      const n = r.querySelector('.x-name').value.trim() || 'Extra';
+      extras += a;
+      if(a !== 0) extraRows.push({n, a});
+    });
+
+    const costs = van + fuel + food + hotel + extras;
+    const marginPct = num($('margin'));
+    const marginAmt = costs * marginPct / 100;
+    const quoteRaw = costs + marginAmt;
+    const quote = $('roundUp').checked ? Math.ceil(quoteRaw / 100) * 100 : quoteRaw;
+    const profit = quote - costs;
+
+    const venue = $('gigName').value.trim();
+    $('sheetVenue').textContent = venue || '\u2014';
+    const d = $('gigDate').value;
+    $('sheetDate').textContent = d ? new Date(d+'T00:00').toLocaleDateString('nb-NO',{day:'2-digit',month:'short',year:'numeric'}) : '';
+
+    let lines = '';
+    if(van) lines += costLine('Van rental', van);
+    lines += costLine('Diesel \u00b7 '+nf.format(Math.round(totalKm))+' km @ '+nf.format(Math.round(dieselPerKm*100)/100)+' kr', fuel);
+    lines += costLine('Food \u00b7 '+members+' \u00d7 '+days+'d @ '+kr(num($('food'))), food, {always:true});
+    if(hotel) lines += costLine('Hotel \u00b7 '+num($('hotelNights'))+'n \u00d7 '+num($('hotelRooms'))+' rooms', hotel);
+    extraRows.forEach(e => lines += costLine(e.n, e.a));
+    $('costLines').innerHTML = lines;
+
+    $('breakEven').textContent = kr(costs);
+    $('marginLine').textContent = 'Margin '+nf.format(marginPct)+'%';
+    $('marginAmt').textContent = kr(marginAmt);
+    $('quote').textContent = kr(quote);
+    $('quoteRaw').textContent = ($('roundUp').checked && quote !== Math.round(quoteRaw)) ? 'rounded up from '+kr(quoteRaw) : '';
+    $('profit').textContent = kr(profit);
+    $('profitSplit').textContent = '= '+kr(profit/members)+' / member if split';
+
+    window.__summary = buildSummary({venue,d:$('sheetDate').textContent,members,days,totalKm,dieselPerKm,fuel,van,food,hotel,extraRows,costs,marginPct,marginAmt,quote,profit});
+  }
+
+  function pad(s){ return (s+'                      ').slice(0,22); }
+  function buildSummary(x){
+    const L = [];
+    L.push('SETTLEMENT' + (x.venue ? ' \u2014 '+x.venue : '') + (x.d ? '  ('+x.d+')' : ''));
+    L.push('');
+    L.push('COSTS');
+    if(x.van) L.push('  '+pad('Van rental')+kr(x.van));
+    L.push('  '+pad('Diesel '+nf.format(Math.round(x.totalKm))+' km')+kr(x.fuel));
+    L.push('  '+pad('Food '+x.members+'\u00d7'+x.days+'d')+kr(x.food));
+    if(x.hotel) L.push('  '+pad('Hotel')+kr(x.hotel));
+    x.extraRows.forEach(e => L.push('  '+pad(e.n)+kr(e.a)));
+    L.push('  '+pad('BREAK-EVEN')+kr(x.costs));
+    L.push('');
+    L.push('  '+pad('Margin '+nf.format(x.marginPct)+'%')+kr(x.marginAmt));
+    L.push('  '+pad('QUOTE THE VENUE')+kr(x.quote));
+    L.push('  '+pad('Band profit')+kr(x.profit));
+    return L.join('\n');
+  }
+
+  $('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(window.__summary || '').then(() => {
+      const b = $('copyBtn'); const t = b.textContent;
+      b.textContent = 'Copied \u2713'; b.classList.add('copied');
+      setTimeout(() => { b.textContent = t; b.classList.remove('copied'); }, 1600);
+    });
+  });
+  $('printBtn').addEventListener('click', () => window.print());
+
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+  document.querySelectorAll('input[type=checkbox]').forEach(i => i.addEventListener('change', calc));
+  calc();
+})();
+</script>
+</body>
+</html>
